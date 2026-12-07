@@ -1,4 +1,4 @@
-/* Semillita · Copia de seguridad (zona de adultos)
+/* Semillita · Copia de seguridad (zona de adultos) y temporadas (Navidad)
    Tomado de «Semillita mejoras» (v0.5) y adaptado a la v0.6. Más adelante: temporadas y plan del día.
    Se carga después de 18-plataformas.js y antes de 07-aprender-adultos.js.
    - backupData(): texto JSON con todo S (perfiles, personaje, rasgos, stickers, medallas, camino…) y los dibujos
@@ -13,6 +13,7 @@ Object.assign(window.PLANO_MONO,{
   descargar:'<path d="M12 4v10M7.5 9.8L12 14.3l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   subir:'<path d="M12 15V5M7.5 9.5L12 5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 16v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   copiar:'<rect x="8" y="8" width="11" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  luces:'<path d="M2 6 Q12 13 22 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><rect x="5" y="8" width="3" height="2.6" rx=".8"/><ellipse cx="6.5" cy="14.5" rx="2.8" ry="3.8"/><rect x="10.5" y="9.6" width="3" height="2.6" rx=".8"/><ellipse cx="12" cy="16" rx="2.8" ry="3.8"/><rect x="16" y="8" width="3" height="2.6" rx=".8"/><ellipse cx="17.5" cy="14.5" rx="2.8" ry="3.8"/></g>',
   pegar:'<rect x="5" y="5" width="14" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="9" y="3" width="6" height="4" rx="1.5" fill="currentColor"/><path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
 });
 
@@ -100,3 +101,185 @@ vAdults=function(){
   first.insertAdjacentHTML('afterend', backupCard());
   bindBackup();
 };
+
+/* =========================================================
+   2. TEMPORADAS (Navidad; Carnaval vendrá en la fase 4)
+   - season(): 'navidad', 'carnaval' o null. Automática: Navidad del 1 de diciembre al 6 de enero (Día de Reyes),
+     Carnaval en febrero. Se puede fijar en la zona de adultos (S.settings.season: auto, navidad, carnaval, none).
+   - TEMP[s]: nombre, pieza del ícono, fechas y saludo de cada temporada.
+   - Navidad: juguete «Arbolito de Navidad», guirnalda y sección especial en el inicio, gorro navideño para el
+     animalito (ACC.gorroNav) y para el niño (acc.cabeza 'navidad'), 6 stickers (st_nav_…) y lámina para colorear.
+   - Lo de temporada solo se ofrece en su temporada; si el niño lo tiene puesto, puede quitárselo después.
+   ========================================================= */
+function season(){
+  const o=(S.settings&&S.settings.season)||'auto'; if (o!=='auto') return o==='none'?null:o;
+  const d=new Date(), m=d.getMonth()+1, day=d.getDate();
+  if (m===12 || (m===1 && day<=6)) return 'navidad';
+  if (m===2) return 'carnaval';
+  return null;
+}
+const TEMP={
+  navidad:{n:'Navidad', ic:'nav_arbol', fechas:'del 1 de diciembre al 6 de enero',
+    hola:p=>`¡Feliz Navidad, ${esc(p.name)}! Soy ${mname(p.avatar)}. ¿Decoramos el arbolito?`}
+};
+window.season=season; window.TEMP=TEMP;
+
+(function(){
+const {K,P,Pn,C,E,R,F,D,L,Lo,svg,bola,estrella}=PLANO_KIT, PL=window.PLANO;
+const ROJO='#EE8A86', ORO=K.amarillo, PINO=K.verde;
+const ARBOL='M150 30 L206 108 H178 L230 180 H196 L254 262 H46 L104 180 H70 L122 108 H94Z';
+const ARBOL_DER='M150 30 L206 108 H178 L230 180 H196 L254 262 H150Z';
+
+/* ---------- piezas planas ---------- */
+Object.assign(PL,{
+  nav_arbol:()=>svg(`${R(44,80,12,12,2,K.cafe)}${P('M50 8 L70 34 H60 L78 58 H66 L86 82 H14 L34 58 H22 L40 34 H30Z',PINO)}${F('M50 8 L70 34 H60 L78 58 H66 L86 82 H50Z',shade(PINO,-.08))}${Pn('M50 8 L70 34 H60 L78 58 H66 L86 82 H14 L34 58 H22 L40 34 H30Z',PINO)}${bola(42,46,4.5,ROJO,2)}${bola(60,66,4.5,K.azul,2)}${bola(34,72,4.5,ORO,2)}${bola(56,38,4,K.ros,2)}${estrella(50,10,10,4.5,ORO)}`),
+  nav_bola:(c=ROJO)=>svg(`${R(43,8,14,12,3,ORO)}${bola(50,56,34,c,10)}${L('M22 50 Q50 64 78 50',shade(c,.45),3.4)}${L('M26 66 Q50 78 74 66',shade(c,.45),2.4)}`),
+  nav_campana:()=>svg(`${P('M50 16 Q26 18 26 50 Q26 68 14 78 H86 Q74 68 74 50 Q74 18 50 16Z',ORO)}${F('M50 16 Q74 18 74 50 Q74 68 86 78 H56 Q62 60 60 40 Q58 22 50 16Z',shade(ORO,-.08))}${Pn('M50 16 Q26 18 26 50 Q26 68 14 78 H86 Q74 68 74 50 Q74 18 50 16Z',ORO)}${C(50,84,8,shade(ORO,-.15))}${P('M50 16 Q34 2 28 12 Q36 22 50 16Z',ROJO)}${P('M50 16 Q66 2 72 12 Q64 22 50 16Z',ROJO)}${C(50,16,5,ROJO)}`),
+  nav_baston:()=>svg(`${Lo('M62 92 V36 Q62 14 44 14 Q28 14 28 32','#FFFFFF',13)}<path d="M62 92 V36 Q62 14 44 14 Q28 14 28 32" fill="none" stroke="${ROJO}" stroke-width="13" stroke-dasharray="7 9"/>`),
+  nav_regalo:()=>svg(`${R(16,42,68,48,4,K.cielo)}${R(10,30,80,16,4,shade(K.cielo,-.06))}${R(44,30,12,60,1,ROJO)}${P('M50 30 Q30 8 22 20 Q28 32 50 30Z',ROJO)}${P('M50 30 Q70 8 78 20 Q72 32 50 30Z',ROJO)}${C(50,29,5,shade(ROJO,-.1))}`),
+  nav_estrella:()=>svg(estrella(50,52,44,19,ORO)+estrella(50,52,22,10,shade(ORO,.4))),
+  nav_frutas:()=>svg(`${[[60,40],[68,34],[74,42],[64,48],[72,50],[80,36]].map(([x,y])=>C(x,y,6,K.lav)).join('')}${L('M70 30 Q72 22 78 20',K.cafe,2.4)}${C(34,44,15,ROJO)}${L('M34 30 Q34 24 38 22',K.cafe,2.6)}<g transform="translate(38 24) rotate(-30)">${E(6,0,7,3.6,K.hoja)}</g>${C(52,50,12,'#F2C46B')}${P('M8 56 H92 Q88 88 50 88 Q12 88 8 56Z',K.madera)}${L('M18 66 H82',shade(K.madera,-.15),2)}`),
+  nav_camello:()=>svg(`${estrella(16,14,9,4,ORO)}${[[30,64],[40,66],[58,66],[68,64]].map(([x,y])=>R(x-3,y,7,26,3,shade(K.madera,-.08))).join('')}${E(48,60,30,15,K.madera)}${P('M32 52 Q42 26 56 50Z',K.madera)}${P('M72 58 Q82 40 78 24 L88 22 Q94 40 84 62Z',K.madera)}${E(88,22,9,6,K.madera)}${D(90,20,1.6,K.tinta)}${R(34,46,30,14,3,ROJO)}${L('M36 60 V64 M42 60 V64 M48 60 V64 M54 60 V64 M60 60 V64',ORO,2)}${P('M40 46 L42 36 L46 42 L49 34 L52 42 L56 36 L58 46Z',ORO)}`),
+  nav_gorro:()=>svg(`${P('M14 74 C14 40 40 22 62 24 Q86 28 94 54 Q96 62 90 66 Q84 52 72 50 Q84 60 84 74Z',ROJO)}${R(8,68,82,16,8,'#FFFFFF')}${C(90,68,8,'#FFFFFF')}`)
+});
+window.TOY_ILU.arbolito='nav_arbol';
+[['🎄','nav_arbol'],['🎁','nav_regalo'],['🔔','nav_campana']].forEach(([e,n])=>{ if(!window.ILU_EMO[e]) window.ILU_EMO[e]=n; });
+
+/* ---------- gorro navideño ---------- */
+/* animalito: espacio de 200 (BASE cabeza 100,56 en 21-animales.js) */
+ACC.gorroNav=['hat','Gorro navideño',1,`${P('M62 62 C62 30 84 16 106 18 Q134 22 148 46 Q152 54 148 60 Q140 46 126 44 Q138 52 142 62Z',ROJO)}${R(56,54,92,14,7,'#FFFFFF')}${C(150,58,8,'#FFFFFF')}`,'navidad'];
+/* «Mi amigo»: lo de otra temporada no se ofrece, salvo que ya lo tenga puesto (así se lo puede quitar) */
+const _vFriendT=vFriend;
+vFriend=function(...a){ const p=prof(), s=season(), puesto=new Set(Object.values((p&&p.outfit)||{}));
+  const fuera=Object.entries(ACC).filter(([k,x])=>x[4] && x[4]!==s && !puesto.has(k)), guardo={};
+  fuera.forEach(([k,x])=>{ guardo[k]=x; delete ACC[k]; });
+  try{ return _vFriendT.apply(this,a); } finally { Object.assign(ACC,guardo); } };
+/* «Mi personaje»: el gorro del niño, igual */
+const NINO_TEMP={navidad:[['cabeza','navidad','Gorro navideño']]};
+if (window.VIEWS.miNino){ const _mn=window.VIEWS.miNino;
+  window.VIEWS.miNino=function(...a){ const p=prof(), s=season(), acc=(p&&p.nino&&p.nino.acc)||{}, puestos=[];
+    Object.entries(NINO_TEMP).forEach(([t,l])=>l.forEach(([r,k,n])=>{ const lista=NINO_OPC.acc[r];
+      if ((t===s || acc[r]===k) && !lista.some(x=>x[0]===k)){ lista.push([k,n,1]); puestos.push([lista,k]); } }));
+    try{ return _mn.apply(this,a); } finally { puestos.forEach(([lista,k])=>lista.splice(lista.findIndex(x=>x[0]===k),1)); } };
+}
+
+/* ---------- stickers de Navidad ---------- */
+const NAV_STK=['st_nav_arbol','st_nav_regalo','st_nav_campana','st_nav_estrella','st_nav_frutas','st_nav_camello'];
+if (!STK.includes(NAV_STK[0])){ STK_PAGES.push(['Navidad',STK.length]); STK.push(...NAV_STK); }
+Object.assign(window.STK_NOMBRE=window.STK_NOMBRE||{},{st_nav_arbol:'Arbolito de Navidad',st_nav_regalo:'Regalo',st_nav_campana:'Campana',
+  st_nav_estrella:'Estrella de Belén',st_nav_frutas:'Uvas y manzanas de Navidad',st_nav_camello:'Camello de los Reyes Magos'});
+const STK_TEMP={navidad:NAV_STK}, todosTemp=()=>Object.values(STK_TEMP).flat();
+/* los stickers de temporada solo salen en su temporada (la mitad de las veces, mientras falten) */
+const conSTK=(lista,fn)=>{ const copia=STK.slice(); STK.length=0; STK.push(...lista); try{ return fn(); } finally { STK.length=0; STK.push(...copia); } };
+const _giveT=giveSticker;
+giveSticker=function(prob=1){
+  const p=prof(); if(!p || Math.random()>prob) return; const mios=p.stickers||[], s=season();
+  const libres=(STK_TEMP[s]||[]).filter(x=>!mios.includes(x));
+  if (libres.length && Math.random()<.5) return conSTK(libres,()=>_giveT(1));
+  const tt=todosTemp(); return conSTK(STK.filter(x=>!tt.includes(x)),()=>_giveT(1));
+};
+
+/* ---------- lámina para colorear ---------- */
+if (typeof COLORING!=='undefined') COLORING.arbolito=['Arbolito',`<path d="M150 22 L200 92 H174 L222 160 H190 L246 236 H54 L110 160 H78 L126 92 H100Z"/><polygon points="${STAR(150,24,20,9)}"/><rect x="132" y="236" width="36" height="34"/><circle cx="130" cy="130" r="9"/><circle cx="170" cy="112" r="9"/><circle cx="118" cy="198" r="10"/><circle cx="180" cy="190" r="10"/><circle cx="150" cy="160" r="9"/><rect x="40" y="246" width="44" height="34" rx="4"/><path d="M62 246v34M40 262h44"/><rect x="212" y="252" width="40" height="28" rx="4"/><path d="M232 252v28"/><path d="M0 280H300"/>`];
+
+/* ---------- juguete: Arbolito de Navidad ---------- */
+const BOLAS=[['roja','rojas',ROJO],['dorada','doradas',ORO],['azul','azules',K.azul],['rosada','rosadas',K.ros],['morada','moradas',K.lav]];
+const COSAS={campana:['Campana','nav_campana',40],baston:['Bastón de dulce','nav_baston',40],regalo:['Regalo','nav_regalo',50],estrella:['Estrella','nav_estrella',58]};
+/* «Noche de paz» (Franz Gruber, 1818, dominio público): [frecuencia, tiempos] */
+const NOCHE=(()=>{ const G=392,A=440,E=329.63,D5=587.33,B=493.88,C5=523.25;
+  return [[G,1.5],[A,.5],[G,1],[E,3],[G,1.5],[A,.5],[G,1],[E,3],[D5,2],[D5,1],[B,3],[C5,2],[C5,1],[G,3],[A,2],[A,1],[C5,1.5],[B,.5],[A,1],[G,1.5],[A,.5],[G,1],[E,3]]; })();
+const luces=()=>[[100,100,200,100],[78,172,222,172],[56,252,244,252]].map(([x1,y1,x2,y2],r)=>{
+  let s=Pn(`M${x1} ${y1-6} Q150 ${y1+18} ${x2} ${y2-6}`,shade(PINO,-.3));
+  for(let i=0;i<=8;i++){ const t=i/8, x=x1+(x2-x1)*t, y=(1-t)*(1-t)*(y1-6)+2*(1-t)*t*(y1+18)+t*t*(y2-6), c=[ORO,ROJO,K.cielo,K.ros][(i+r)%4];
+    s+=`<g${RM?'':` style="animation:twinkle ${(1.2+((i+r)%3)*.4).toFixed(1)}s ${((i%4)*.2).toFixed(1)}s infinite"`}>${E(+x.toFixed(1),+(y+5).toFixed(1),4.5,6,c)}</g>`; }
+  return s; }).join('');
+
+function toyArbolito(root){
+  const lv=LV(); let sel={b:0}, puestos=[], meta=null, encendidas=false, musica=[];
+  const estrellitas=Array.from({length:7},(_,i)=>`<span class="abs" style="left:${8+i*13}%;top:${10+(i*37)%60}%;width:12px;height:12px${RM?'':`;animation:twinkle ${2+i%3}s ${(i*.3).toFixed(1)}s infinite`}">${svg(estrella(50,50,46,20,'#FFF6E6'))}</span>`).join('');
+  addHTML(root, `<div id="az" class="abs" style="inset:0 0 var(--tbar-h) 0;overflow:hidden;background:#FBEFD9;touch-action:manipulation">
+      <div class="abs" aria-hidden="true" style="left:5%;top:6%;width:24%;max-width:140px;aspect-ratio:3/4;background:#5B6AA8;border:6px solid ${K.madera};border-radius:var(--r-sm);overflow:hidden">${estrellitas}<span class="abs" style="right:8%;top:8%;width:30%">${ilu('luna','100%')}</span></div>
+      <div class="abs" aria-hidden="true" style="left:0;right:0;bottom:0;height:20%;background:${K.madera};border-top:3px solid ${shade(K.madera,-.2)}"></div>
+      <svg id="tr" class="abs" viewBox="0 0 300 330" aria-hidden="true" style="left:50%;bottom:6%;transform:translateX(-50%);height:84%;max-width:94%">
+        ${R(134,258,32,34,4,K.cafe)}${R(98,282,104,14,5,shade(ROJO,-.08))}${P('M106 296 H194 L184 328 H116Z',ROJO)}
+        ${P(ARBOL,PINO)}${F(ARBOL_DER,shade(PINO,-.08))}${Pn(ARBOL,PINO)}
+        <g id="lt"></g><path id="pst" d="M${STAR(150,30,26,11).replace(/ /g,' L')}Z" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="4 4"/></svg>
+      <div id="gl" class="abs" role="status" style="top:12px;right:12px;max-width:62%;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-md);padding:var(--s-2) var(--s-3);font-weight:800;font-size:var(--fs-sm);display:none;z-index:4"></div></div>
+    <div class="tbar">${BOLAS.map((b,i)=>`<button data-b="${i}" aria-label="Bola ${b[0]}" class="${i?'':'on'}">${ilu('nav_bola','1.2em',b[2])}</button>`).join('')}${Object.entries(COSAS).map(([k,c])=>`<button data-c="${k}" aria-label="${c[0]}">${ilu(c[1],'1.2em')}</button>`).join('')}<span class="sep"></span><button id="lz" aria-label="Luces">${kic('luces')}</button><button id="ms" aria-label="Canción">${kic('musica')}</button><button id="cl" aria-label="Quitar los adornos">${kic('reiniciar')}</button></div>`);
+  const az=root.querySelector('#az'), tr=root.querySelector('#tr'), gl=root.querySelector('#gl');
+  scenePet(root,{at:'right:3%;bottom:calc(var(--tbar-h) + 4px)',size:56,prop:ilu('nav_regalo','100%'),cls:'pet-navidad'});
+  const cuenta=()=>{ const c={}; puestos.forEach(p=>c[p.k]=(c[p.k]||0)+1); return c; };
+  function nuevaMeta(){ if (lv<2) return; gl.style.display='block';
+    if (lv===2){ const a=pick(BOLAS), b=pick(BOLAS.filter(x=>x!==a)), na=rnd(2,4), nb=rnd(1,3);
+      meta={txt:`Pon ${na} bolas ${a[1]} y ${nb} ${nb>1?'bolas '+b[1]:'bola '+b[0]}`, ok:'¡Arbolito listo!', test:c=>(c[a[0]]||0)>=na && (c[b[0]]||0)>=nb}; }
+    else { const n=pick([6,8,10,12]), a=pick(BOLAS);
+      meta={txt:`Pon ${n} adornos en total. La mitad, bolas ${a[1]}`, ok:`¡Exacto! ${n/2} es la mitad de ${n}`, test:c=>puestos.length===n && (c[a[0]]||0)===n/2}; }
+    gl.textContent=meta.txt; tsay(meta.txt); }
+  const revisar=()=>{ if (meta && meta.test(cuenta())){ const m=meta; meta=null; sparks(gl,8); win(m.ok); setTimeout(nuevaMeta,2800); } };
+  /* punta del árbol en la pantalla (viewBox 300×330, centrado) */
+  const punta=()=>{ const r=tr.getBoundingClientRect(), a=az.getBoundingClientRect(), e=Math.min(r.width/300,r.height/330);
+    return {x:r.left-a.left+(r.width-300*e)/2+150*e, y:r.top-a.top+(r.height-330*e)/2+30*e}; };
+  function poner(x,y){
+    let k, pieza, tam=34, color;
+    if (sel.c){ const c=COSAS[sel.c]; k=sel.c; pieza=c[1]; tam=c[2]; }
+    else { const b=BOLAS[sel.b]; k=b[0]; pieza='nav_bola'; color=b[2]; }
+    if (k==='estrella'){ puestos.filter(p=>p.k==='estrella').forEach(quitar); const q=punta(); x=q.x; y=q.y; root.querySelector('#pst').style.display='none'; tsay('¡La estrella va en la punta!'); }
+    const el=document.createElement('div'); el.className='abs'; el.setAttribute('aria-hidden','true');
+    el.style.cssText=`left:${x-tam/2}px;top:${y-tam/2}px;width:${tam}px;height:${tam}px;z-index:2`;
+    el.innerHTML=ilu(pieza,'100%',color); az.appendChild(el);
+    if (!RM && el.animate) el.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.1)',opacity:1,offset:.7},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+    const p={el,k}; puestos.push(p); popS();
+    el.addEventListener('pointerdown',ev=>{ ev.stopPropagation(); quitar(p); note(300,.1,'sine',.06); });
+    revisar();
+  }
+  function quitar(p){ p.el.remove(); const i=puestos.indexOf(p); if(i>=0) puestos.splice(i,1); if (p.k==='estrella') root.querySelector('#pst').style.display=''; }
+  az.addEventListener('pointerdown',e=>{ if (e.target.closest('#gl')) return; const q=rel(az,e); poner(q.x,q.y); });
+  const marcar=b=>root.querySelectorAll('[data-b],[data-c]').forEach(x=>x.classList.toggle('on',x===b));
+  root.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>{ sel={b:+b.dataset.b}; marcar(b); tsay(`Bola ${BOLAS[sel.b][0]}`); }));
+  root.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{ sel={c:b.dataset.c}; marcar(b); tsay(COSAS[sel.c][0]); }));
+  root.querySelector('#lz').addEventListener('click',e=>{ encendidas=!encendidas; e.currentTarget.classList.toggle('on',encendidas);
+    root.querySelector('#lt').innerHTML=encendidas?luces():''; if (encendidas) react('happy'); tsay(encendidas?'¡Luces encendidas!':'Luces apagadas'); });
+  root.querySelector('#ms').addEventListener('click',()=>{ musica.forEach(clearTimeout); musica=[]; let t=0;
+    NOCHE.forEach(([f,d])=>{ musica.push(setTimeout(()=>{ note(f,d*.4+.3,'triangle',.16); note(f*2,.4,'sine',.03); dance(); },t)); t+=d*380; });
+    tsay('Noche de paz'); });
+  root.querySelector('#cl').addEventListener('click',()=>{ puestos.slice().forEach(quitar); tsay('Arbolito sin adornos'); });
+  setTimeout(nuevaMeta,2600);
+  return ()=>musica.forEach(clearTimeout);
+}
+TOYS.push({id:'arbolito', name:'Arbolito de Navidad', icon:'🎄', c:'mint', season:'navidad', hidden:true, open:toyArbolito,
+  hi:'¡Decora el arbolito! Elige un adorno y toca donde lo quieras poner.', hi2:'¡Decora el arbolito y cumple el reto!'});
+
+/* ---------- inicio: guirnalda, saludo y sección especial ---------- */
+const guirnalda=s=>{ if (s!=='navidad') return '';
+  let b=''; for(let i=0;i<16;i++){ const x=12+i*25, y=10+Math.abs(Math.sin(i*1.05))*12, c=[ROJO,ORO,K.hoja,K.cielo][i%4];
+    b+=`<g${RM?'':` style="animation:twinkle ${(1.4+(i%3)*.5).toFixed(1)}s ${((i%4)*.25).toFixed(2)}s infinite"`}>${R(x-2,y-1,4,4,1,K.grisO)}${E(x,y+8,5,7,c)}</g>`; }
+  return `<div class="temporada-deco" aria-hidden="true"><svg viewBox="0 0 400 34" preserveAspectRatio="none" style="width:100%;height:30px;display:block;margin:0 0 var(--s-1)">${L('M0 6 Q50 28 100 8 T200 8 T300 8 T400 6',K.grisO,1.6)}${b}</svg></div>`; };
+const _vHomeT=vHome;
+vHome=function(...a){
+  const s=season(), p=prof(), saludar=!!(s && TEMP[s] && p && !greeted);
+  if (saludar) greeted=true;                        /* el saludo de temporada reemplaza al normal */
+  const r=_vHomeT.apply(this,a);
+  const hero=app.querySelector('.hero'); if (!s || !TEMP[s] || !p || !hero) return r;
+  hero.insertAdjacentHTML('beforebegin', guirnalda(s));
+  const hi=TEMP[s].hola(p), bub=hero.querySelector('.bubble'); if (bub) bub.innerHTML=hi;
+  if (saludar) setTimeout(()=>speak(hi),500);
+  const st=TOYS.filter(t=>t.season===s);
+  const pri=app.querySelector('.h-sec.first'); if (st.length && pri) pri.classList.remove('first');   /* la sección especial pasa a ser la primera */
+  if (st.length) hero.insertAdjacentHTML('afterend', `<h2 class="h-sec first">${ilu(TEMP[s].ic,'1.1em')} Especial de ${TEMP[s].n}</h2><div class="toys">${st.map(t=>`<button class="toytile bg-${t.c}" data-ts="${t.id}"><span class="ic">${toyIcon(t,'1.25em')}</span><b>${t.name}</b></button>`).join('')}</div>`);
+  bind('[data-ts]', el=>go({name:'toy',toy:el.dataset.ts}));
+  return r;
+};
+
+/* ---------- zona de adultos: elegir la temporada ---------- */
+const _vAdultsT=vAdults;
+vAdults=function(...a){
+  const r=_vAdultsT.apply(this,a);
+  const bk=app.querySelector('#bkc'); if (!bk) return r;
+  const o=S.settings.season||'auto', ops=[['auto','Automática'],...Object.entries(TEMP).map(([k,t])=>[k,t.n]),['none','Ninguna']];
+  bk.insertAdjacentHTML('afterend', `<div class="card" style="margin-bottom:var(--s-4)"><h3 style="font-size:var(--fs-md);margin-bottom:var(--s-2)">${ilu('nav_arbol','1.2em')} Temporadas</h3>
+    <div class="grades">${ops.map(([k,n])=>`<button class="chip ${o===k?'on':''}" data-season="${k}" aria-pressed="${o===k}">${n}</button>`).join('')}</div>
+    <p class="muted" style="font-size:var(--fs-xs);margin:var(--s-2) 0 0">Automática: ${Object.values(TEMP).map(t=>`${t.n} ${t.fechas}`).join('; ')}. Trae juegos, stickers y ropa especiales.</p></div>`);
+  bind('[data-season]', el=>{ S.settings.season=el.dataset.season; save(); render(); });
+  return r;
+};
+})();

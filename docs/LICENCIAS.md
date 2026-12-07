@@ -288,3 +288,9 @@ Grabaciones de [Freesound](https://freesound.org), todas con licencia **CC0 1.0*
 | `perro.mp3` | [single bark - small to medium dog](https://freesound.org/s/630648/) | haulaway | 1,4 s |
 | `gato.mp3` | [cat meow](https://freesound.org/s/110011/) | tuberatanka | 1,5 s |
 | `chivo.mp3` | [Nigerian Dwarf Buck Goat](https://freesound.org/s/677220/) | satoristudios3 | 1,4 s |
+
+## Melodías
+
+| Melodía | Dónde | Licencia |
+| --- | --- | --- |
+| «Noche de paz» (Franz Xaver Gruber, 1818) | «Arbolito de Navidad», tocada nota por nota con el sintetizador de la app (`23-temporadas-plan-copia.js`) | Dominio público |

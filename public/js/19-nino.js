@@ -169,6 +169,8 @@ function nino(datos={}, {solo='', buzo=false, pieza=null}={}){
   /* ---------- accesorios ---------- */
   const A=o.acc, ac={
     gorra:()=>P('M42 80 C42 40 68 26 100 26 C132 26 158 40 158 80 Q100 66 42 80Z','#F4A6A6')+P('M40 80 Q100 64 160 80 Q166 86 160 90 Q100 76 40 90 Q34 86 40 80Z',shade('#F4A6A6',-.12))+D(100,27,4,shade('#F4A6A6',-.2)),
+    /* de temporada (23-temporadas-plan-copia.js lo ofrece solo en Navidad) */
+    navidad:()=>P('M46 76 C46 36 74 22 104 24 Q140 28 160 56 Q166 66 160 74 Q148 56 130 52 Q146 62 154 76Z','#EE8A86')+R(38,68,124,16,8,'#FFFFFF')+C(162,74,9,'#FFFFFF'),
     gorro:()=>P('M44 78 C44 36 70 24 100 24 C130 24 156 36 156 78Z','#C9B8EE')+R(40,68,120,16,8,shade('#C9B8EE',-.1))+L('M60 76 V68 M80 76 V68 M100 76 V68 M120 76 V68 M140 76 V68',shade('#C9B8EE',-.25),1.4)+C(100,20,9,'#FFFFFF'),
     sombrero:()=>E(100,62,80,13,'#E6C39C')+P('M64 62 Q64 22 100 22 Q136 22 136 62Z','#E6C39C')+R(64,46,72,9,2,'#F4A6A6'),
     lazo:()=>P('M136 46 L116 33 Q111 46 116 59Z','#F5B8D0')+P('M136 46 L156 33 Q161 46 156 59Z','#F5B8D0')+C(136,46,6,shade('#F5B8D0',-.1)),
