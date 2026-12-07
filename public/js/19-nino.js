@@ -178,6 +178,9 @@ function nino(datos={}, {solo='', buzo=false, pieza=null}={}){
     flores:()=>[200,225,250,270,290,315,340].map((a,i)=>{ const r=a*Math.PI/180, x=+(100+56*Math.cos(r)).toFixed(1), y=+(88+50*Math.sin(r)).toFixed(1), c=['#F5B8D0','#F6D36F','#FFFFFF','#C9B8EE'][i%4];
       return petalos(x,y,5,4.6,3.8,4.4,c)+D(x,y,2.6,'#F6B27C'); }).join(''),
     gafas:()=>`<g fill="rgba(255,255,255,.3)" stroke="${LINEA}" stroke-width="3"><circle cx="${xl}" cy="${ey}" r="14"/><circle cx="${xr}" cy="${ey}" r="14"/></g>`+L(`M${xl+14} ${ey} H${xr-14}`,LINEA,3),
+    /* careta de diablo cojuelo (de temporada: 23-temporadas-plan-copia.js la ofrece solo en Carnaval); los ojos se ven por los huecos */
+    carnaval:()=>P(`M${xl-24} ${ey} Q${xl-22} ${ey-17} ${xl} ${ey-15} Q100 ${ey-11} ${xr} ${ey-15} Q${xr+22} ${ey-17} ${xr+24} ${ey} Q${xr+16} ${ey+17} ${xr} ${ey+13} Q100 ${ey+7} ${xl} ${ey+13} Q${xl-16} ${ey+17} ${xl-24} ${ey}Z M${xl-10} ${ey} a10 7 0 1 0 20 0 a10 7 0 1 0 -20 0Z M${xr-10} ${ey} a10 7 0 1 0 20 0 a10 7 0 1 0 -20 0Z`,'#F6D36F').replace('<path','<path fill-rule="evenodd"')
+      +P(`M${xl-14} ${ey-12} Q${xl-26} ${ey-30} ${xl-16} ${ey-40} Q${xl-12} ${ey-24} ${xl-4} ${ey-15}Z`,'#EE8A86')+P(`M${xr+14} ${ey-12} Q${xr+26} ${ey-30} ${xr+16} ${ey-40} Q${xr+12} ${ey-24} ${xr+4} ${ey-15}Z`,'#EE8A86')+C(100,ey-9,3.2,'#DCEFFB'),
     gafas_sol:()=>R(xl-15,ey-9,30,19,8,'#4A4658')+R(xr-15,ey-9,30,19,8,'#4A4658')+L(`M${xl+15} ${ey-2} H${xr-15}`,LINEA,3.4),
     gafas_estrella:()=>estrella(xl,ey,17,9,'#F5B8D0')+estrella(xr,ey,17,9,'#F5B8D0')+D(xl,ey,5,I)+D(xr,ey,5,I)+L(`M${xl+12} ${ey-2} H${xr-12}`,LINEA,3),
     curita:()=>`<g transform="rotate(-25 134 118)">${R(120,113,28,10,5,'#F4D3A8')}${R(129,113,10,10,2,shade('#F4D3A8',-.08))}</g>`,

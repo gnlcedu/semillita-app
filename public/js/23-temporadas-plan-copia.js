@@ -1,4 +1,4 @@
-/* Semillita · Copia de seguridad (zona de adultos), temporadas (Navidad) y plan del día
+/* Semillita · Copia de seguridad (zona de adultos), temporadas (Navidad y Carnaval) y plan del día
    Tomado de «Semillita mejoras» (v0.5) y adaptado a la v0.6. Más adelante: temporadas y plan del día.
    Se carga después de 18-plataformas.js y antes de 07-aprender-adultos.js.
    - backupData(): texto JSON con todo S (perfiles, personaje, rasgos, stickers, medallas, camino…) y los dibujos
@@ -155,7 +155,7 @@ vFriend=function(...a){ const p=prof(), s=season(), puesto=new Set(Object.values
   fuera.forEach(([k,x])=>{ guardo[k]=x; delete ACC[k]; });
   try{ return _vFriendT.apply(this,a); } finally { Object.assign(ACC,guardo); } };
 /* «Mi personaje»: el gorro del niño, igual */
-const NINO_TEMP={navidad:[['cabeza','navidad','Gorro navideño']]};
+const NINO_TEMP=window.NINO_TEMP={navidad:[['cabeza','navidad','Gorro navideño']]};
 if (window.VIEWS.miNino){ const _mn=window.VIEWS.miNino;
   window.VIEWS.miNino=function(...a){ const p=prof(), s=season(), acc=(p&&p.nino&&p.nino.acc)||{}, puestos=[];
     Object.entries(NINO_TEMP).forEach(([t,l])=>l.forEach(([r,k,n])=>{ const lista=NINO_OPC.acc[r];
@@ -168,7 +168,7 @@ const NAV_STK=['st_nav_arbol','st_nav_regalo','st_nav_campana','st_nav_estrella'
 if (!STK.includes(NAV_STK[0])){ STK_PAGES.push(['Navidad',STK.length]); STK.push(...NAV_STK); }
 Object.assign(window.STK_NOMBRE=window.STK_NOMBRE||{},{st_nav_arbol:'Arbolito de Navidad',st_nav_regalo:'Regalo',st_nav_campana:'Campana',
   st_nav_estrella:'Estrella de Belén',st_nav_frutas:'Uvas y manzanas de Navidad',st_nav_camello:'Camello de los Reyes Magos'});
-const STK_TEMP={navidad:NAV_STK}, todosTemp=()=>Object.values(STK_TEMP).flat();
+const STK_TEMP=window.STK_TEMP={navidad:NAV_STK}, todosTemp=()=>Object.values(STK_TEMP).flat();
 /* los stickers de temporada solo salen en su temporada (la mitad de las veces, mientras falten) */
 const conSTK=(lista,fn)=>{ const copia=STK.slice(); STK.length=0; STK.push(...lista); try{ return fn(); } finally { STK.length=0; STK.push(...copia); } };
 const _giveT=giveSticker;
@@ -250,7 +250,7 @@ TOYS.push({id:'arbolito', name:'Arbolito de Navidad', icon:'🎄', c:'mint', sea
   hi:'¡Decora el arbolito! Elige un adorno y toca donde lo quieras poner.', hi2:'¡Decora el arbolito y cumple el reto!'});
 
 /* ---------- inicio: guirnalda, saludo y sección especial ---------- */
-const guirnalda=s=>{ if (s!=='navidad') return '';
+const DECO=window.TEMP_DECO={}; const guirnalda=s=>{ if (s!=='navidad') return DECO[s]?DECO[s]():'';
   let b=''; for(let i=0;i<16;i++){ const x=12+i*25, y=10+Math.abs(Math.sin(i*1.05))*12, c=[ROJO,ORO,K.hoja,K.cielo][i%4];
     b+=`<g${RM?'':` style="animation:twinkle ${(1.4+(i%3)*.5).toFixed(1)}s ${((i%4)*.25).toFixed(2)}s infinite"`}>${R(x-2,y-1,4,4,1,K.grisO)}${E(x,y+8,5,7,c)}</g>`; }
   return `<div class="temporada-deco" aria-hidden="true"><svg viewBox="0 0 400 34" preserveAspectRatio="none" style="width:100%;height:30px;display:block;margin:0 0 var(--s-1)">${L('M0 6 Q50 28 100 8 T200 8 T300 8 T400 6',K.grisO,1.6)}${b}</svg></div>`; };
@@ -351,4 +351,113 @@ vHome=function(...a){
   bind('[data-plan]', el=>go({name:'toy',toy:el.dataset.plan}));
   return r;
 };
+})();
+
+/* =========================================================
+   4. CARNAVAL (febrero)
+   - Juguete «Mi careta»: pintar una careta de diablo cojuelo por partes y ponerle espejitos, cascabeles y estrellas.
+     Retos: nivel 2, color de los cuernos y cantidad de espejitos; nivel 3, simetría (los mismos espejitos a cada lado).
+   - Banderines y saludo en el inicio, careta para el animalito (ACC.caretaCar) y para el niño (acc.cara 'carnaval'),
+     6 stickers (st_car_…: diablo cojuelo, lechón de Santiago, vejiga, cascabeles, serpentinas, tambora) y lámina.
+   ========================================================= */
+TEMP.carnaval={n:'Carnaval', ic:'car_diablo', fechas:'en febrero',
+  hola:p=>`¡Llegó el Carnaval, ${esc(p.name)}! Soy ${mname(p.avatar)}. ¿Hacemos una careta de diablo cojuelo?`};
+(function(){
+const {K,P,Pn,C,E,R,F,D,L,Lo,svg,bola,estrella}=PLANO_KIT, PL=window.PLANO;
+const ROJO='#EE8A86', ORO=K.amarillo, ESPEJO='#DCEFFB';
+const evenodd=s=>s.replace('<path','<path fill-rule="evenodd"');
+const hueco=(x,y,rx,ry)=>`M${x-rx} ${y} a${rx} ${ry} 0 1 0 ${2*rx} 0 a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+
+/* ---------- piezas planas ---------- */
+Object.assign(PL,{
+  car_diablo:()=>svg(`${P('M28 32 Q10 12 18 2 Q26 18 40 24Z',ORO)}${P('M72 32 Q90 12 82 2 Q74 18 60 24Z',ORO)}${evenodd(P(`M20 44 Q20 88 50 92 Q80 88 80 44 Q80 22 50 22 Q20 22 20 44Z ${hueco(37,48,8,6)} ${hueco(63,48,8,6)}`,ROJO))}${P('M34 68 Q50 84 66 68 Q50 74 34 68Z','#FFFFFF')}${C(50,32,4,ESPEJO)}${C(28,64,3.4,ESPEJO)}${C(72,64,3.4,ESPEJO)}${E(50,58,5,4,shade(ROJO,-.15))}`),
+  car_lechon:()=>svg(`${[[16,40,-40],[26,26,-25],[40,18,-8],[60,18,8],[74,26,25],[84,40,40]].map(([x,y,a])=>`<g transform="rotate(${a} ${x} ${y})">${P(`M${x-5} ${y+6} L${x} ${y-14} L${x+5} ${y+6}Z`,ORO)}</g>`).join('')}${evenodd(P(`M18 52 Q18 90 50 92 Q82 90 82 52 Q82 30 50 30 Q18 30 18 52Z ${hueco(36,52,7,5)} ${hueco(64,52,7,5)}`,K.azul))}${E(50,70,13,9,K.ros)}${D(45,70,2.4,shade(K.ros,-.35))}${D(55,70,2.4,shade(K.ros,-.35))}${C(50,40,3.4,ESPEJO)}`),
+  car_vejiga:()=>svg(`${L('M50 70 Q56 84 48 96',K.cafe,2.6)}${P('M50 8 Q80 10 80 40 Q80 66 50 70 Q20 66 20 40 Q20 10 50 8Z','#F3E3C3')}${L('M34 26 Q42 20 50 22',shade('#F3E3C3',.5),3)}${R(44,66,12,7,3,ROJO)}`),
+  car_cascabeles:()=>svg(`${L('M8 30 Q50 52 92 30',ROJO,5)}${[[26,58],[50,66],[74,58]].map(([x,y])=>`${L(`M${x} ${y-18} V${y-12}`,K.grisO,2)}${bola(x,y,12,ORO,4)}${L(`M${x-7} ${y+5} H${x+7}`,shade(ORO,-.35),2.4)}${D(x-7,y+5,1.8,shade(ORO,-.35))}${D(x+7,y+5,1.8,shade(ORO,-.35))}`).join('')}`),
+  car_serpentinas:()=>svg(`${Lo('M12 80 Q24 60 18 48 Q12 36 26 30 Q40 24 34 12','#F5B8D0',5)}${Lo('M48 88 Q62 70 52 58 Q42 46 58 38 Q72 30 64 14',K.cielo,5)}${Lo('M80 82 Q92 66 84 54 Q76 42 90 34',ORO,5)}${[[30,64,K.lav],[70,24,ROJO],[44,24,K.menta],[88,16,K.ros],[16,16,ORO],[66,62,K.lav]].map(([x,y,c])=>R(x-3,y-3,6,6,1,c)).join('')}`),
+  car_tambora:()=>svg(`${L('M18 14 L36 34 M82 14 L64 34',K.cafe,4)}${R(14,34,72,46,8,K.madera)}${E(14,57,7,23,'#FFF6E6')}${E(86,57,7,23,'#FFF6E6')}${L('M20 36 L34 78 L48 36 L62 78 L76 36',ROJO,2.6)}`)
+});
+window.TOY_ILU.careta='car_diablo';
+if (!window.ILU_EMO['🎭']) window.ILU_EMO['🎭']='car_diablo';
+
+/* ---------- careta del animalito (ojos en 82/118, 100 en el espacio de 200) y del niño ---------- */
+ACC.caretaCar=['eyes','Careta de carnaval',1,`${evenodd(P(`M54 100 Q56 82 82 84 Q100 88 118 84 Q144 82 146 100 Q140 118 118 114 Q100 110 82 114 Q60 118 54 100Z ${hueco(82,100,10,7)} ${hueco(118,100,10,7)}`,ORO))}${P('M64 88 Q50 70 60 58 Q64 76 74 86Z',ROJO)}${P('M136 88 Q150 70 140 58 Q136 76 126 86Z',ROJO)}${C(100,91,3.2,ESPEJO)}`,'carnaval'];
+window.NINO_TEMP.carnaval=[['cara','carnaval','Careta de carnaval']];
+
+/* ---------- stickers ---------- */
+const CAR_STK=['st_car_diablo','st_car_lechon','st_car_vejiga','st_car_cascabeles','st_car_serpentinas','st_car_tambora'];
+if (!STK.includes(CAR_STK[0])){ STK_PAGES.push(['Carnaval',STK.length]); STK.push(...CAR_STK); }
+window.STK_TEMP.carnaval=CAR_STK;
+Object.assign(window.STK_NOMBRE,{st_car_diablo:'Diablo cojuelo',st_car_lechon:'Lechón de Santiago',st_car_vejiga:'Vejiga del diablo cojuelo',
+  st_car_cascabeles:'Cascabeles del disfraz',st_car_serpentinas:'Serpentinas y confeti',st_car_tambora:'Tambora'});
+
+/* ---------- lámina para colorear ---------- */
+if (typeof COLORING!=='undefined') COLORING.careta=['Careta de carnaval',`<path d="M40 130 Q150 60 260 130 Q240 220 150 206 Q60 220 40 130Z"/><ellipse cx="108" cy="138" rx="26" ry="16"/><ellipse cx="192" cy="138" rx="26" ry="16"/><path d="M70 92 Q60 40 88 20 Q90 60 104 82"/><path d="M230 92 Q240 40 212 20 Q210 60 196 82"/><path d="M128 178 Q150 196 172 178"/><circle cx="150" cy="104" r="8"/><path d="M60 170 l-20 30 M240 170 l20 30"/><circle cx="36" cy="208" r="8"/><circle cx="264" cy="208" r="8"/>`];
+
+/* ---------- banderines del inicio ---------- */
+const banderines=(alto=30)=>{ let b=''; for(let i=0;i<20;i++){ const x=i*20, c=[ROJO,ORO,K.azul,K.verde,K.lav][i%5];
+    b+=`<g${RM?'':` style="transform-box:fill-box;transform-origin:50% 0;animation:swayR ${(2+(i%3)*.4).toFixed(1)}s ${((i%4)*.2).toFixed(1)}s ease-in-out infinite alternate"`}>${P(`M${x+2} 6 L${x+10} 30 L${x+18} 6Z`,c)}</g>`; }
+  return `<svg viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:${alto}px;display:block">${L('M0 6 H400',K.grisO,1.6)}${b}</svg>`; };
+window.TEMP_DECO.carnaval=()=>`<div class="temporada-deco" aria-hidden="true" style="margin:0 0 var(--s-1)">${banderines()}</div>`;
+
+/* ---------- juguete: Mi careta ---------- */
+const COLORES=[['roja',ROJO],['amarilla',ORO],['azul',K.azul],['verde',K.verde],['morada',K.lav],['blanca','#FFFFFF']];
+const PLURAL={roja:'rojos',amarilla:'amarillos',azul:'azules',verde:'verdes',morada:'morados',blanca:'blancos'};
+const ZONAS={
+  cuernos:['los cuernos','M96 92 Q44 44 66 8 Q80 54 122 72Z M204 92 Q256 44 234 8 Q220 54 178 72Z',ORO],
+  cara:['la cara',`M60 120 Q60 256 150 266 Q240 256 240 120 Q240 64 150 64 Q60 64 60 120Z ${hueco(112,136,24,15)} ${hueco(188,136,24,15)}`,ROJO],
+  mejillas:['los cachetes',`${hueco(94,190,17,17)} ${hueco(206,190,17,17)}`,K.ros],
+  nariz:['la nariz',hueco(150,176,20,14),shade(ROJO,-.15)],
+  boca:['la boca','M98 212 Q150 262 202 212 Q150 230 98 212Z','#FFFFFF']
+};
+const ADORNOS={espejito:['Espejito','espejito'],cascabel:['Cascabel','cascabel'],estrella:['Estrella','estrella']};
+const adornoSVG=(k,x,y)=>`<g class="adorno" data-k="${k}" data-x="${Math.round(x)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${
+  k==='espejito'?C(0,0,9,'#C9D6E2')+C(0,0,6,ESPEJO)+L('M-3 -2 L1 -5','#FFFFFF',1.6)
+  :k==='cascabel'?bola(0,0,9,ORO,3)+L('M-5 3.5 H5',shade(ORO,-.35),1.8)+D(-5,3.5,1.3,shade(ORO,-.35))+D(5,3.5,1.3,shade(ORO,-.35))
+  :estrella(0,0,11,5,ORO)}</g>`;
+const RITMO=[[98,.16],[0,0],[147,.1],[98,.12],[0,0],[147,.1],[196,.1],[147,.1]];
+
+function toyCareta(root){
+  const lv=LV(); let sel={c:0}, meta=null, musica=[];
+  addHTML(root, `<div id="cz" class="abs" style="inset:0 0 var(--tbar-h) 0;overflow:hidden;background:#FFF1E2">
+      <div class="abs" aria-hidden="true" style="left:0;right:0;top:0">${banderines(34)}</div>
+      <div class="abs" aria-hidden="true" style="left:0;right:0;bottom:0;height:14%;background:#F3DCC0;border-top:3px solid ${shade('#F3DCC0',-.15)}"></div>
+      <svg id="mk" class="abs" viewBox="0 0 300 280" style="left:50%;top:46%;transform:translate(-50%,-50%);width:min(92%,460px);max-height:76%;touch-action:manipulation" aria-label="Careta para pintar">
+        ${Object.entries(ZONAS).map(([z,[,d,c]])=>`<path data-z="${z}" data-c="" d="${d}" fill="${c}" fill-rule="evenodd" stroke="${shade(c,-.32)}" stroke-width="2.4" stroke-linejoin="round" style="cursor:pointer"/>`).join('')}
+        <path d="M118 218 V230 M134 222 V236 M150 224 V238 M166 222 V236 M182 218 V230" stroke="#D9DDE6" stroke-width="2" stroke-linecap="round" pointer-events="none"/>
+        <g id="ad"></g></svg>
+      <div id="gl" class="abs" role="status" style="top:44px;left:12px;right:12px;margin:auto;width:max-content;max-width:calc(100% - 24px);background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r-md);padding:var(--s-2) var(--s-3);font-weight:800;font-size:var(--fs-sm);display:none;z-index:4;text-align:center"></div></div>
+    <div class="tbar">${COLORES.map(([n,c],i)=>`<button data-col="${i}" aria-label="Color ${n}" class="${i?'':'on'}"><span style="display:block;width:1.3em;height:1.3em;border-radius:50%;background:${c};border:2px solid ${shade(c,-.32)}"></span></button>`).join('')}<span class="sep"></span>${Object.entries(ADORNOS).map(([k,[n]])=>`<button data-ad="${k}" aria-label="${n}"><svg viewBox="-12 -12 24 24" style="width:1.3em;height:1.3em">${adornoSVG(k,0,0)}</svg></button>`).join('')}<span class="sep"></span><button id="ms" aria-label="Ritmo de carnaval">${kic('musica')}</button><button id="cl" aria-label="Empezar de nuevo">${kic('reiniciar')}</button></div>`);
+  const mk=root.querySelector('#mk'), ad=root.querySelector('#ad'), gl=root.querySelector('#gl');
+  scenePet(root,{at:'right:3%;bottom:calc(var(--tbar-h) + 4px)',size:54,prop:ilu('car_vejiga','100%'),cls:'pet-carnaval'});
+  const color=z=>mk.querySelector(`[data-z="${z}"]`).dataset.c;
+  const adornos=k=>[...ad.querySelectorAll(`.adorno${k?`[data-k="${k}"]`:''}`)];
+  function nuevaMeta(){ if (lv<2) return; gl.style.display='block';
+    if (lv===2){ const c=pick(COLORES), n=rnd(2,4);
+      meta={txt:`Pinta los cuernos ${PLURAL[c[0]]} y pon ${n} espejitos`, ok:'¡Qué careta tan bonita!', test:()=>color('cuernos')===c[0] && adornos('espejito').length>=n}; }
+    else { const n=rnd(2,4);
+      meta={txt:`Pon ${n} espejitos de cada lado. ¡Que los dos lados queden iguales!`, ok:'¡Simetría! Los dos lados son iguales', test:()=>{ const e=adornos('espejito'); return e.filter(a=>+a.dataset.x<150).length===n && e.filter(a=>+a.dataset.x>150).length===n; }}; }
+    gl.textContent=meta.txt; tsay(meta.txt); }
+  const revisar=()=>{ if (meta && meta.test()){ const m=meta; meta=null; sparks(gl,8); react('happy'); win(m.ok); setTimeout(nuevaMeta,2800); } };
+  const punto=e=>{ const pt=mk.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(mk.getScreenCTM().inverse()); };
+  mk.addEventListener('pointerdown',e=>{
+    const a=e.target.closest('.adorno'); if (a){ a.remove(); note(300,.1,'sine',.06); revisar(); return; }
+    if (sel.a){ const q=punto(e); ad.insertAdjacentHTML('beforeend',adornoSVG(sel.a,q.x,q.y)); popS();
+      const g=ad.lastElementChild; if (!RM && g.animate) g.animate([{opacity:0},{opacity:1}],{duration:200}); revisar(); return; }
+    const z=e.target.closest('[data-z]'); if (!z) return; const [n,c]=COLORES[sel.c];
+    z.setAttribute('fill',c); z.setAttribute('stroke',shade(c,-.32)); z.dataset.c=n; note(520+sel.c*60,.15,'sine',.1);
+    tsay(`${ZONAS[z.dataset.z][0][0].toUpperCase()+ZONAS[z.dataset.z][0].slice(1)}: ${n}`); revisar(); });
+  const marcar=b=>root.querySelectorAll('[data-col],[data-ad]').forEach(x=>x.classList.toggle('on',x===b));
+  root.querySelectorAll('[data-col]').forEach(b=>b.addEventListener('click',()=>{ sel={c:+b.dataset.col}; marcar(b); tsay(`Color ${COLORES[sel.c][0]}`); }));
+  root.querySelectorAll('[data-ad]').forEach(b=>b.addEventListener('click',()=>{ sel={a:b.dataset.ad}; marcar(b); tsay(`${ADORNOS[sel.a][0]}: toca la careta para ponerlo`); }));
+  root.querySelector('#ms').addEventListener('click',()=>{ musica.forEach(clearTimeout); musica=[]; let t=0;
+    for (let v=0;v<4;v++) RITMO.forEach(([f,d])=>{ if (f) musica.push(setTimeout(()=>{ note(f,d,'triangle',.2); note(f*4,.05,'square',.02); },t)); t+=190; });
+    musica.push(setTimeout(dance,0)); tsay('¡A gozar el carnaval!'); });
+  root.querySelector('#cl').addEventListener('click',()=>{ ad.innerHTML=''; mk.querySelectorAll('[data-z]').forEach(z=>{ const c=ZONAS[z.dataset.z][2]; z.setAttribute('fill',c); z.setAttribute('stroke',shade(c,-.32)); z.dataset.c=''; }); tsay('Careta nueva'); });
+  setTimeout(nuevaMeta,2600);
+  return ()=>musica.forEach(clearTimeout);
+}
+TOYS.push({id:'careta', name:'Mi careta', icon:'🎭', c:'rose', season:'carnaval', hidden:true, open:toyCareta,
+  hi:'¡Llegó el Carnaval! Elige un color y toca una parte de la careta. También puedes ponerle espejitos.', hi2:'¡Pinta tu careta de diablo cojuelo y cumple el reto!'});
+if (window.PLAN_CAT) PLAN_CAT.crear.ids.push('careta');
 })();
