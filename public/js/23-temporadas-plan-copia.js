@@ -1,4 +1,4 @@
-/* Semillita · Copia de seguridad (zona de adultos) y temporadas (Navidad)
+/* Semillita · Copia de seguridad (zona de adultos), temporadas (Navidad) y plan del día
    Tomado de «Semillita mejoras» (v0.5) y adaptado a la v0.6. Más adelante: temporadas y plan del día.
    Se carga después de 18-plataformas.js y antes de 07-aprender-adultos.js.
    - backupData(): texto JSON con todo S (perfiles, personaje, rasgos, stickers, medallas, camino…) y los dibujos
@@ -280,6 +280,75 @@ vAdults=function(...a){
     <div class="grades">${ops.map(([k,n])=>`<button class="chip ${o===k?'on':''}" data-season="${k}" aria-pressed="${o===k}">${n}</button>`).join('')}</div>
     <p class="muted" style="font-size:var(--fs-xs);margin:var(--s-2) 0 0">Automática: ${Object.values(TEMP).map(t=>`${t.n} ${t.fechas}`).join('; ')}. Trae juegos, stickers y ropa especiales.</p></div>`);
   bind('[data-season]', el=>{ S.settings.season=el.dataset.season; save(); render(); });
+  return r;
+};
+})();
+
+/* =========================================================
+   3. PLAN DEL DÍA
+   - Cada día, para cada niño, 3 actividades: Crear, Pensar y Explorar. Se eligen entre los juguetes que menos ha
+     usado (p.toyTime) y que estén disponibles (los de temporada, solo en su temporada).
+   - Se guarda en p.plan = {d, items:[{c,id}], done:[], bonus} (campo opcional). El día es el local.
+   - Una actividad se marca al jugarla 45 s o al cumplir un reto (win). Al completar las 3: 5 puntos, un sticker
+     y p.planDias +1 (medallas «Mi plan» y «Constante»). Sin reloj a la vista ni avisos de «te falta».
+   ========================================================= */
+(function(){
+const {K,P,C,R,F,D,L,svg,estrella}=PLANO_KIT, PL=window.PLANO;
+PL.plan_cal=()=>svg(`${R(12,18,76,70,8,'#FFFFFF')}${R(12,18,76,20,8,K.coral)}${F('M12 30 H88 V38 H12Z',K.coral)}${R(28,10,8,16,4,K.grisO)}${R(64,10,8,16,4,K.grisO)}${[[30,52],[50,52],[70,52],[30,70],[50,70]].map(([x,y])=>D(x,y,4.5,K.gris)).join('')}${C(70,70,9,K.menta)}${L('M65 70 L69 74 L76 66',shade(K.verde,-.3),3)}`);
+const diaLocal=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const PLAN_CAT={
+  crear:{n:'Crear', ic:'ic_paint', ids:['paint','music','blocks','mix','pizza','arbolito']},
+  pensar:{n:'Pensar', ic:'ic_idea', ids:['code','maze','hanoi','sudoku','slide','balance','tangram','shapes','sort','beads','clock','trace','camino']},
+  explorar:{n:'Explorar', ic:'lupa', ids:['garden','aqua','farm','weather','lab','maps','body','shop','bubble']}
+};
+window.PLAN_CAT=PLAN_CAT;
+const disponible=id=>{ const T=TOYS.find(t=>t.id===id); return !!T && (T.season ? T.season===season() : !T.hidden); };
+function getPlan(p){
+  const hoy=diaLocal();
+  if (p.plan && p.plan.d===hoy && p.plan.items.every(it=>TOYS.some(t=>t.id===it.id))) return p.plan;
+  const tt=p.toyTime||{};
+  const items=Object.keys(PLAN_CAT).map(c=>{ const ids=PLAN_CAT[c].ids.filter(disponible).sort((a,b)=>(tt[a]||0)-(tt[b]||0));
+    const pocos=ids.slice(0,Math.max(2,Math.ceil(ids.length/3))); return pocos.length?{c,id:pick(pocos)}:null; }).filter(Boolean);
+  p.plan={d:hoy, items, done:[], bonus:false}; save(); return p.plan;
+}
+function markPlan(id){
+  const p=prof(); if (!p || !p.plan || p.plan.d!==diaLocal()) return; const pl=p.plan;
+  if (!pl.items.some(it=>it.id===id) || pl.done.includes(id)) return;
+  pl.done.push(id); save(); toast(`${kic('check')} ¡Actividad del plan lista!`);
+  if (pl.done.length===pl.items.length && !pl.bonus){ pl.bonus=true; p.planDias=(p.planDias||0)+1; save();
+    setTimeout(()=>{ addXP(5); giveSticker(1); speak('¡Completaste el plan de hoy! Mañana hay uno nuevo.'); },1600); }
+}
+window.getPlan=getPlan; window.markPlan=markPlan;
+/* 45 s dentro de un juguete del plan */
+let toyIni=0;
+const _goP=go; go=function(...a){ const v=a[0]; toyIni = v && v.name==='toy' ? (view && view.name==='toy' && view.toy===v.toy && toyIni ? toyIni : Date.now()) : 0; return _goP.apply(this,a); };
+setInterval(()=>{ try{ if (toyIni && view && view.name==='toy' && Date.now()-toyIni>=45000) markPlan(view.toy); }catch(e){} },5000);
+const _winP=win; win=function(...a){ try{ if (view && view.name==='toy') markPlan(view.toy); }catch(e){} return _winP.apply(this,a); };
+
+/* medallas */
+if (window.MEDALLAS && !MEDALLAS.some(m=>m[0]==='plan')) MEDALLAS.push(
+  ['plan','Mi plan','Completa el plan del día','plan_cal',p=>(p.planDias||0)>=1],
+  ['constante','Constante','Completa el plan del día 5 veces','girasol',p=>(p.planDias||0)>=5]);
+
+/* tarjeta del inicio, justo debajo del saludo */
+function planCard(p){
+  const pl=getPlan(p), n=pl.done.length, tot=pl.items.length;
+  return `<div class="card plan-hoy" style="margin:0 0 var(--s-5);padding:var(--s-4)">
+    <div class="row" style="margin-bottom:var(--s-3)">${ilu('plan_cal','1.5em')}<b style="font-size:var(--fs-md)">Plan de hoy</b><div class="sp"></div><span style="font-weight:800;color:#5A566B;font-size:var(--fs-sm)">${n} de ${tot}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(${tot},1fr);gap:var(--s-2)">${pl.items.map(it=>{ const T=TOYS.find(t=>t.id===it.id), ok=pl.done.includes(it.id), C=PLAN_CAT[it.c];
+      return `<button class="bg-${T.c}" data-plan="${it.id}" aria-label="${C.n}: ${T.name}${ok?', listo':''}" style="position:relative;border-radius:var(--r-lg);padding:var(--s-2) var(--s-1) var(--s-3);display:flex;flex-direction:column;align-items:center;gap:var(--s-1);box-shadow:var(--sh-btn);border:var(--bw) solid rgba(74,70,88,.06);min-height:var(--tap)">
+        <small style="font-weight:800;font-size:var(--fs-2xs);color:#5A566B;display:flex;align-items:center;gap:2px">${ilu(C.ic,'1.3em')} ${C.n}</small>
+        <span style="font-size:var(--fs-4xl);line-height:1${ok?';opacity:.55':''}">${toyIcon(T,'1em')}</span>
+        <b style="font-size:var(--fs-xs);text-align:center;line-height:1.15">${T.name}</b>
+        ${ok?`<span style="position:absolute;top:-8px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--c-menta);display:grid;place-items:center;box-shadow:var(--sh-1);color:var(--ink)">${kic('check','16px')}</span>`:''}</button>`; }).join('')}</div>
+    <p class="muted" style="font-size:var(--fs-xs);margin:var(--s-3) 0 0;font-weight:600">${pl.bonus?'¡Plan completo! Mañana hay uno nuevo.':'Juega cada uno un ratito o cumple un reto para marcarlo.'}</p></div>`;
+}
+const _vHomeP=vHome;
+vHome=function(...a){
+  const r=_vHomeP.apply(this,a), p=prof(), hero=app.querySelector('.hero');
+  if (!p || !hero) return r;
+  hero.insertAdjacentHTML('afterend', planCard(p));
+  bind('[data-plan]', el=>go({name:'toy',toy:el.dataset.plan}));
   return r;
 };
 })();
